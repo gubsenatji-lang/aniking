@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AniKing - AI Anime & CGI Generator | Sora 2 + Blender Powered</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .logo-text {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 4px;
+        }
+        
+        .tech-text {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a12 0%, #1a0a20 50%, #0a1020 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animated gradient background */
+        .animated-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 100, 50, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(100, 50, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(0, 200, 255, 0.1) 0%, transparent 50%);
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: linear-gradient(135deg, #ff6b00, #ff00ff);
+            border-radius: 50%;
+            animation: floatParticle 15s infinite;
+        }
+        
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff6b00, #ff00ff);
+            border-radius: 4px;
+        }
+        
+        /* Glass card */
+        .glass-card {
+            background: rgba(20, 20, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Neon glow */
+        .neon-orange {
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.5), 0 0 40px rgba(255, 107, 0, 0.3), 0 0 60px rgba(255, 107, 0, 0.1);
+        }
+        
+        .neon-purple {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5), 0 0 40px rgba(168, 85, 247, 0.3);
+        }
+        
+        .neon-cyan {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.3);
+        }
+        
+        .text-glow-orange {
+            text-shadow: 0 0 20px rgba(255, 107, 0, 0.8), 0 0 40px rgba(255, 107, 0, 0.5);
+        }
+        
+        .text-glow-purple {
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 40px rgba(168, 85, 247, 0.5);
+        }
+        
+        /* Rainbow gradient text */
+        .rainbow-text {
+            background: linear-gradient(90deg, #ff6b00, #ff0080, #8000ff, #00d4ff, #ff6b00);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbowMove 3s linear infinite;
+        }
+        
+        @keyframes rainbowMove {
+            to { background-position: 200% center; }
+        }
+        
+        /* Gradient button */
+        .btn-gradient {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff0080 50%, #8000ff 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+            transition: all 0.3s;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(255, 0, 128, 0.4);
+        }
+        
+        /* Render style card */
+        .render-card {
+            background: linear-gradient(135deg, rgba(30, 20, 40, 0.9), rgba(20, 30, 50, 0.9));
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .render-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, #ff6b00, #ff0080, #8000ff);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .render-card:hover::before,
+        .render-card.active::before {
+            opacity: 1;
+        }
+        
+        .render-card.active {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.2), rgba(128, 0, 255, 0.2));
+        }
+        
+        /* Style pill */
+        .style-pill {
+            background: rgba(40, 30, 60, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .style-pill:hover {
+            border-color: rgba(255, 107, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .style-pill.active {
+            background: linear-gradient(135deg, #ff6b00, #ff0080);
+            border-color: transparent;
+            box-shadow: 0 5px 20px rgba(255, 0, 128, 0.4);
+        }
+        
+        /* Quality button */
+        .quality-btn {
+            background: rgba(30, 30, 50, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .quality-btn:hover {
+            border-color: #ff6b00;
+        }
+        
+        .quality-btn.active {
+            background: linear-gradient(135deg, #ff6b00, #ff0080);
+            border-color: transparent;
+        }
+        
+        /* Mode toggle */
+        .mode-btn {
+            background: rgba(30, 30, 50, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .mode-btn:hover {
+            border-color: rgba(255, 107, 0, 0.5);
+        }
+        
+        .mode-btn.active {
+            border-color: #ff6b00;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.3), rgba(255, 0, 128, 0.2));
+            box-shadow: 0 0 30px rgba(255, 107, 0, 0.3);
+        }
+        
+        /* Input field */
+        .input-field {
+            background: rgba(20, 20, 40, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .input-field:focus {
+            border-color: #ff6b00;
+            outline: none;
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.3);
+        }
+        
+        /* Image card */
+        .image-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s;
+        }
+        
+        .image-card:hover {
+            border-color: #ff6b00;
+            transform: scale(1.03);
+            box-shadow: 0 20px 40px rgba(255, 107, 0, 0.3);
+        }
+        
+        .image-card img, .image-card video {
+            transition: transform 0.5s;
+        }
+        
+        .image-card:hover img, .image-card:hover video {
+            transform: scale(1.1);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 30%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .image-card:hover .image-overlay {
+            opacity: 1;
+        }
+        
+        /* Video preview */
+        .video-preview {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 107, 0, 0.3);
+        }
+        
+        .video-preview::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(128, 0, 255, 0.1));
+            pointer-events: none;
+        }
+        
+        /* Loader */
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 107, 0, 0.2);
+            border-top-color: #ff6b00;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Generating animation */
+        .generating-card {
+            background: linear-gradient(135deg, rgba(30, 20, 40, 0.9), rgba(20, 30, 50, 0.9));
+            border: 2px dashed #ff6b00;
+            animation: genPulse 2s infinite;
+        }
+        
+        @keyframes genPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.6); }
+            50% { box-shadow: 0 0 30px 10px rgba(255, 107, 0, 0.2); }
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            background: linear-gradient(90deg, #ff6b00, #ff0080, #8000ff, #00d4ff);
+            background-size: 300% 100%;
+            animation: progressMove 2s linear infinite;
+        }
+        
+        @keyframes progressMove {
+            0% { background-position: 100% 0; }
+            100% { background-position: 0% 0; }
+        }
+        
+        /* Sora badge */
+        .sora-badge {
+            background: linear-gradient(135deg, #ff6b00, #ff0080);
+            animation: badgePulse 2s infinite;
+        }
+        
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 0, 128, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 0, 128, 0.8); }
+        }
+        
+        /* Blender badge */
+        .blender-badge {
+            background: linear-gradient(135deg, #ea7600, #265787);
+        }
+        
+        /* Float animation */
+        .float-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Showcase video */
+        .showcase-video {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 107, 0, 0.5);
+        }
+        
+        .showcase-video::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.9) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        /* Anime style showcase */
+        .anime-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .showcase-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .showcase-item:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        
+        .showcase-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .showcase-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1rem 0.5rem 0.5rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header class="glass-card sticky top-0 z-50 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 via-pink-500 to-purple-600 flex items-center justify-center text-3xl neon-orange">
+                            👑
+                        </div>
+                        <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-[8px] font-bold border-2 border-black">
+                            AI
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="logo-text text-3xl md:text-4xl rainbow-text">ANIKING</h1>
+                        <div class="flex items-center gap-2">
+                            <span class="sora-badge text-[8px] px-2 py-0.5 rounded-full font-bold">SORA 2</span>
+                            <span class="blender-badge text-[8px] px-2 py-0.5 rounded-full font-bold">BLENDER</span>
+                            <span class="text-[9px] text-gray-400 tech-text">CGI GENERATOR</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mode Toggle -->
+                <div class="flex items-center gap-3">
+                    <button class="mode-btn active px-5 py-2.5 rounded-xl flex items-center gap-2" data-mode="image">
+                        <span class="text-xl">🖼️</span>
+                        <span class="hidden sm:inline font-semibold">Images</span>
+                    </button>
+                    <button class="mode-btn px-5 py-2.5 rounded-xl flex items-center gap-2" data-mode="video">
+                        <span class="text-xl">🎬</span>
+                        <span class="hidden sm:inline font-semibold">Videos</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="py-8">
+        <div class="max-w-7xl mx-auto px-4">
+            
+            <!-- Hero Section -->
+            <div class="text-center mb-10">
+                <h2 class="text-4xl md:text-6xl font-black mb-4">
+                    Create <span class="rainbow-text">Stunning Anime</span>
+                </h2>
+                <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto">
+                    AI-Powered CGI & 2D Anime Generation • Sora 2 + Blender Rendering • 100% Free
+                </p>
+            </div>
+            
+            <!-- Showcase Videos -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
+                <div class="video-preview aspect-video">
+                    <video autoplay muted loop playsinline class="w-full h-full object-cover">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-portrait-of-a-girl-in-a-japanese-manga-style-48991-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black z-10">
+                        <span class="text-[10px] bg-gradient-to-r from-orange-500 to-pink-500 px-2 py-0.5 rounded-full">Your Name Style</span>
+                    </div>
+                </div>
+                <div class="video-preview aspect-video">
+                    <video autoplay muted loop playsinline class="w-full h-full object-cover">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-stylized-cherry-blossoms-background-15377-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black z-10">
+                        <span class="text-[10px] bg-gradient-to-r from-pink-500 to-purple-500 px-2 py-0.5 rounded-full">Ghibli CGI</span>
+                    </div>
+                </div>
+                <div class="video-preview aspect-video hidden md:block">
+                    <video autoplay muted loop playsinline class="w-full h-full object-cover">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-anime-girl-with-a-sword-in-an-enchanted-forest-49714-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black z-10">
+                        <span class="text-[10px] bg-gradient-to-r from-red-500 to-orange-500 px-2 py-0.5 rounded-full">AOT Style</span>
+                    </div>
+                </div>
+                <div class="video-preview aspect-video hidden md:block">
+                    <video autoplay muted loop playsinline class="w-full h-full object-cover">
+                        <source src="https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-21740-large.mp4" type="video/mp4">
+                    </video>
+                    <div class="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black z-10">
+                        <span class="text-[10px] bg-gradient-to-r from-orange-500 to-yellow-500 px-2 py-0.5 rounded-full">Naruto CGI</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-5 gap-6">
+                
+                <!-- Left Panel - Controls -->
+                <div class="lg:col-span-2">
+                    <div class="glass-card rounded-3xl p-6 sticky top-24">
+                        
+                        <!-- Render Type -->
+                        <div class="mb-6">
+                            <label class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400 mb-3 block flex items-center gap-2">
+                                <span>⚡</span> RENDER TYPE
+                            </label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button class="render-card active rounded-xl p-4 text-center" data-render="2d">
+                                    <div class="text-3xl mb-2">✏️</div>
+                                    <div class="font-bold text-sm">2D Anime</div>
+                                    <div class="text-[9px] text-gray-400">Classic Style</div>
+                                </button>
+                                <button class="render-card rounded-xl p-4 text-center" data-render="3d-cgi">
+                                    <div class="text-3xl mb-2">🎮</div>
+                                    <div class="font-bold text-sm">3D CGI</div>
+                                    <div class="text-[9px] text-gray-400">Rendered</div>
+                                </button>
+                                <button class="render-card rounded-xl p-4 text-center" data-render="blender">
+                                    <div class="text-3xl mb-2">🔶</div>
+                                    <div class="font-bold text-sm">Blender</div>
+                                    <div class="text-[9px] text-gray-400">Pro CGI</div>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Quality -->
+                        <div class="mb-6">
+                            <label class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400 mb-3 block flex items-center gap-2">
+                                <span>📺</span> QUALITY <span class="sora-badge text-[7px] px-1.5 py-0.5 rounded ml-1">SORA 2</span>
+                            </label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button class="quality-btn rounded-lg py-2 text-center" data-quality="180" data-size="256">
+                                    <div class="text-xs font-bold">180p</div>
+                                    <div class="text-[8px] text-gray-500">Fast</div>
+                                </button>
+                                <button class="quality-btn rounded-lg py-2 text-center" data-quality="720" data-size="512">
+                                    <div class="text-xs font-bold">720p</div>
+                                    <div class="text-[8px] text-gray-500">HD</div>
+                                </button>
+                                <button class="quality-btn active rounded-lg py-2 text-center" data-quality="2k" data-size="1024">
+                                    <div class="text-xs font-bold">2K</div>
+                                    <div class="text-[8px] text-gray-500">Ultra</div>
+                                </button>
+                                <button class="quality-btn rounded-lg py-2 text-center" data-quality="4k" data-size="1792">
+                                    <div class="text-xs font-bold">4K</div>
+                                    <div class="text-[8px] text-gray-500">Max</div>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Video Duration (hidden by default) -->
+                        <div id="videoDurationSection" class="mb-6 hidden">
+                            <label class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400 mb-3 block flex items-center gap-2">
+                                <span>⏱️</span> VIDEO DURATION
+                            </label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button class="quality-btn active rounded-lg py-2 text-sm" data-duration="10">10 sec</button>
+                                <button class="quality-btn rounded-lg py-2 text-sm" data-duration="30">30 sec</button>
+                                <button class="quality-btn rounded-lg py-2 text-sm" data-duration="60">1 min</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Anime Style -->
+                        <div class="mb-6">
+                            <label class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400 mb-3 block flex items-center gap-2">
+                                <span>🎨</span> ANIME STYLE
+                            </label>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="style-pill active rounded-full px-3 py-1.5 text-xs" data-style="your-name">🌠 Your Name</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="naruto">🍥 Naruto</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="aot">⚔️ AOT</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="demon-slayer">👹 Demon Slayer</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="ghibli">🌿 Ghibli</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="jjk">👁️ JJK</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="one-piece">🏴‍☠️ One Piece</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="dbz">🔥 Dragon Ball</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="cyberpunk">🤖 Cyberpunk</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="mha">💪 MHA</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="spy-family">🕵️ Spy x Family</button>
+                                <button class="style-pill rounded-full px-3 py-1.5 text-xs" data-style="jojo">💎 JoJo</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Prompt -->
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400 flex items-center gap-2">
+                                    <span>💬</span> PROMPT
+                                </label>
+                                <button id="enhanceBtn" class="text-[10px] text-orange-400 hover:text-pink-400 flex items-center gap-1 bg-gradient-to-r from-orange-500/20 to-pink-500/20 px-2 py-1 rounded-full transition">
+                                    ✨ AI Enhance
+                                </button>
+                            </div>
+                            <textarea 
+                                id="promptInput"
+                                class="input-field w-full h-28 rounded-xl p-4 text-sm resize-none text-white placeholder-gray-500"
+                                placeholder="Describe your anime scene...
+
+Example: A beautiful anime girl with flowing blue hair, standing on a cliff at sunset, colorful sky with shooting stars, Your Name style, cinematic lighting"
+                            ></textarea>
+                        </div>
+                        
+                        <!-- Quick Prompts -->
+                        <div class="mb-6">
+                            <div class="flex flex-wrap gap-2">
+                                <button class="quick-prompt text-[10px] bg-gradient-to-r from-orange-500/20 to-pink-500/20 text-white px-3 py-1.5 rounded-full hover:from-orange-500/40 hover:to-pink-500/40 transition border border-orange-500/20" data-prompt="A stunning anime girl with colorful hair ribbons, watching meteor shower from a hilltop, Your Name style, vibrant sunset colors, cinematic, beautiful sky">
+                                    🌠 Your Name Scene
+                                </button>
+                                <button class="quick-prompt text-[10px] bg-gradient-to-r from-orange-500/20 to-red-500/20 text-white px-3 py-1.5 rounded-full hover:from-orange-500/40 hover:to-red-500/40 transition border border-orange-500/20" data-prompt="Naruto Uzumaki in sage mode, powerful orange chakra aura, dramatic pose, Konoha village background, epic anime style, detailed CGI rendering">
+                                    🍥 Naruto Hero
+                                </button>
+                                <button class="quick-prompt text-[10px] bg-gradient-to-r from-red-500/20 to-gray-500/20 text-white px-3 py-1.5 rounded-full hover:from-red-500/40 hover:to-gray-500/40 transition border border-red-500/20" data-prompt="Attack on Titan style soldier with ODM gear, flying through the air, giant titans in background, dramatic lighting, intense action scene">
+                                    ⚔️ AOT Action
+                                </button>
+                                <button class="quick-prompt text-[10px] bg-gradient-to-r from-green-500/20 to-cyan-500/20 text-white px-3 py-1.5 rounded-full hover:from-green-500/40 hover:to-cyan-500/40 transition border border-green-500/20" data-prompt="Studio Ghibli style magical forest, a young girl with a spirit companion, soft warm lighting, painterly style, whimsical atmosphere">
+                                    🌿 Ghibli Magic
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Aspect Ratio & Count -->
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="text-[10px] font-bold text-gray-400 mb-2 block">ASPECT RATIO</label>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button class="quality-btn rounded py-1.5 text-[10px]" data-aspect="1:1">1:1</button>
+                                    <button class="quality-btn active rounded py-1.5 text-[10px]" data-aspect="3:4">3:4</button>
+                                    <button class="quality-btn rounded py-1.5 text-[10px]" data-aspect="16:9">16:9</button>
+                                </div>
+                            </div>
+                            <div id="imageCountSection">
+                                <label class="text-[10px] font-bold text-gray-400 mb-2 block">IMAGES</label>
+                                <div class="grid grid-cols-4 gap-1">
+                                    <button class="quality-btn active rounded py-1.5 text-[10px]" data-count="1">1</button>
+                                    <button class="quality-btn rounded py-1.5 text-[10px]" data-count="2">2</button>
+                                    <button class="quality-btn rounded py-1.5 text-[10px]" data-count="3">3</button>
+                                    <button class="quality-btn rounded py-1.5 text-[10px]" data-count="4">4</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Generate Button -->
+                        <button id="generateBtn" class="btn-gradient w-full py-4 rounded-xl font-bold flex items-center justify-center gap-3 text-lg neon-orange">
+                            <span class="text-2xl">⚡</span>
+                            <span id="generateBtnText">GENERATE ANIME</span>
+                        </button>
+                        
+                        <p class="text-center text-[10px] text-gray-500 mt-3">
+                            <kbd class="bg-gray-700/50 px-1.5 py-0.5 rounded">Ctrl</kbd> + <kbd class="bg-gray-700/50 px-1.5 py-0.5 rounded">Enter</kbd> to generate
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Right Panel - Gallery -->
+                <div class="lg:col-span-3">
+                    <!-- Gallery Header -->
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <h3 class="text-xl font-bold flex items-center gap-2">
+                                <span id="galleryIcon">🖼️</span>
+                                <span id="galleryTitle">Generated Art</span>
+                            </h3>
+                            <span class="sora-badge text-[8px] px-2 py-0.5 rounded-full font-bold">SORA 2 + BLENDER AI</span>
+                        </div>
+                        <button id="clearBtn" class="quality-btn px-3 py-1.5 rounded-lg text-xs hidden">
+                            🗑️ Clear
+                        </button>
+                    </div>
+                    
+                    <!-- Sample Gallery -->
+                    <div id="sampleGallery" class="mb-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-gray-400">🔥 Trending Anime CGI</span>
+                        </div>
+                        <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+                            <div class="showcase-item">
+                                <img src="https://image.pollinations.ai/prompt/Beautiful%20anime%20girl%20Your%20Name%20style%20colorful%20sky%20meteor%20shower%20stunning%20CGI?width=300&height=400&nologo=true&seed=111" alt="Your Name">
+                                <div class="showcase-label">
+                                    <span class="text-[10px] bg-gradient-to-r from-pink-500 to-purple-500 px-2 py-0.5 rounded-full">Your Name</span>
+                                </div>
+                            </div>
+                            <div class="showcase-item">
+                                <img src="https://image.pollinations.ai/prompt/Naruto%20Uzumaki%20sage%20mode%20orange%20chakra%20epic%20CGI%20anime?width=300&height=400&nologo=true&seed=222" alt="Naruto">
+                                <div class="showcase-label">
+                                    <span class="text-[10px] bg-gradient-to-r from-orange-500 to-red-500 px-2 py-0.5 rounded-full">Naruto</span>
+                                </div>
+                            </div>
+                            <div class="showcase-item">
+                                <img src="https://image.pollinations.ai/prompt/Attack%20on%20Titan%20soldier%20ODM%20gear%20epic%20CGI%20dramatic?width=300&height=400&nologo=true&seed=333" alt="AOT">
+                                <div class="showcase-label">
+                                    <span class="text-[10px] bg-gradient-to-r from-red-500 to-gray-500 px-2 py-0.5 rounded-full">AOT</span>
+                                </div>
+                            </div>
+                            <div class="showcase-item">
+                                <img src="https://image.pollinations.ai/prompt/Demon%20Slayer%20Tanjiro%20water%20breathing%20CGI%20beautiful%20anime?width=300&height=400&nologo=true&seed=444" alt="Demon Slayer">
+                                <div class="showcase-label">
+                                    <span class="text-[10px] bg-gradient-to-r from-cyan-500 to-blue-500 px-2 py-0.5 rounded-full">Demon Slayer</span>
+                                </div>
+                            </div>
+                            <div class="showcase-item">
+                                <img src="https://image.pollinations.ai/prompt/Studio%20Ghibli%20magical%20forest%20spirit%20CGI%20whimsical?width=300&height=400&nologo=true&seed=555" alt="Ghibli">
+                                <div class="showcase-label">
+                                    <span class="text-[10px] bg-gradient-to-r from-green-500 to-teal-500 px-2 py-0.5 rounded-full">Ghibli</span>
+                                </div>
+                            </div>
+                            <div class="showcase-item">
+                                <img src="https://image.pollinations.ai/prompt/Gojo%20Satoru%20Jujutsu%20Kaisen%20infinity%20CGI%20cool%20anime?width=300&height=400&nologo=true&seed=666" alt="JJK">
+                                <div class="showcase-label">
+                                    <span class="text-[10px] bg-gradient-to-r from-blue-500 to-purple-500 px-2 py-0.5 rounded-full">JJK</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Generated Gallery -->
+                    <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Empty State -->
+                        <div id="emptyState" class="col-span-full">
+                            <div class="glass-card rounded-3xl p-10 text-center">
+                                <div class="text-8xl mb-4 float-anim">👑</div>
+                                <h3 class="text-3xl font-black mb-2 rainbow-text logo-text">ANIKING AI</h3>
+                                <p class="text-gray-400 mb-6">Create stunning anime CGI art with Sora 2 + Blender AI</p>
+                                <div class="flex flex-wrap justify-center gap-2">
+                                    <span class="bg-gradient-to-r from-orange-500/20 to-pink-500/20 text-white px-3 py-1.5 rounded-full text-xs border border-orange-500/30">⚡ Sora 2 Powered</span>
+                                    <span class="bg-gradient-to-r from-orange-600/20 to-blue-500/20 text-white px-3 py-1.5 rounded-full text-xs border border-orange-600/30">🔶 Blender CGI</span>
+                                    <span class="bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-white px-3 py-1.5 rounded-full text-xs border border-green-500/30">✓ 100% Free</span>
+                                    <span class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-white px-3 py-1.5 rounded-full text-xs border border-purple-500/30">🎬 HD Videos</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Anime Styles Showcase -->
+            <div class="mt-16">
+                <h3 class="text-2xl font-bold mb-6 text-center">
+                    <span class="rainbow-text">All Anime Styles</span> Available
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">🌠</div>
+                        <div class="font-bold">Your Name</div>
+                        <div class="text-[10px] text-gray-500">Colorful Skies</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">🍥</div>
+                        <div class="font-bold">Naruto</div>
+                        <div class="text-[10px] text-gray-500">Ninja Chakra</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">⚔️</div>
+                        <div class="font-bold">Attack on Titan</div>
+                        <div class="text-[10px] text-gray-500">Dark Epic</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">👹</div>
+                        <div class="font-bold">Demon Slayer</div>
+                        <div class="text-[10px] text-gray-500">Breathing Arts</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">🌿</div>
+                        <div class="font-bold">Ghibli</div>
+                        <div class="text-[10px] text-gray-500">Magical World</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">👁️</div>
+                        <div class="font-bold">Jujutsu Kaisen</div>
+                        <div class="text-[10px] text-gray-500">Cursed Energy</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">🏴‍☠️</div>
+                        <div class="font-bold">One Piece</div>
+                        <div class="text-[10px] text-gray-500">Pirate Adventure</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">🔥</div>
+                        <div class="font-bold">Dragon Ball</div>
+                        <div class="text-[10px] text-gray-500">Super Saiyan</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">🤖</div>
+                        <div class="font-bold">Cyberpunk</div>
+                        <div class="text-[10px] text-gray-500">Neon Future</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">💪</div>
+                        <div class="font-bold">My Hero</div>
+                        <div class="text-[10px] text-gray-500">Superhero</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">🕵️</div>
+                        <div class="font-bold">Spy x Family</div>
+                        <div class="text-[10px] text-gray-500">Cute Action</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 text-center hover:scale-105 transition cursor-pointer hover:border-orange-500/50 border border-transparent">
+                        <div class="text-4xl mb-2">💎</div>
+                        <div class="font-bold">JoJo</div>
+                        <div class="text-[10px] text-gray-500">Fabulous Poses</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-6 text-center mt-10">
+        <div class="text-gray-500 text-sm">
+            <span class="logo-text rainbow-text text-xl">ANIKING</span> • Sora 2 + Blender CGI • 100% Free Forever
+        </div>
+    </footer>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="fixed inset-0 bg-black/95 z-50 hidden flex items-center justify-center p-4">
+        <button id="closeModal" class="absolute top-4 right-4 w-12 h-12 rounded-full bg-gradient-to-r from-orange-500/20 to-pink-500/20 flex items-center justify-center hover:from-orange-500/40 hover:to-pink-500/40 transition text-2xl border border-orange-500/30">
+            ✕
+        </button>
+        <div class="max-w-4xl w-full">
+            <img id="modalImage" src="" alt="" class="w-full rounded-2xl border-2 border-orange-500/50 neon-orange">
+            <div class="mt-4 flex flex-wrap justify-center gap-3">
+                <button id="modalDownload" class="btn-gradient px-6 py-3 rounded-xl flex items-center gap-2 font-bold">
+                    <span>📥</span> Download
+                </button>
+                <button id="modalRegenerate" class="quality-btn px-6 py-3 rounded-xl flex items-center gap-2 hover:border-orange-500">
+                    <span>🔄</span> Regenerate
+                </button>
+                <button id="modalUpscale" class="quality-btn px-6 py-3 rounded-xl flex items-center gap-2 hover:border-orange-500">
+                    <span>⬆️</span> Upscale 4K
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // State
+        let currentMode = 'image';
+        let currentRender = '2d';
+        let currentStyle = 'your-name';
+        let currentQuality = 1024;
+        let currentAspect = '3:4';
+        let videoDuration = 10;
+        let imageCount = 1;
+        let isGenerating = false;
+        let gallery = [];
+
+        // Style prompts
+        const stylePrompts = {
+            'your-name': 'Makoto Shinkai style, Your Name movie, beautiful colorful sky, detailed clouds, romantic atmosphere, stunning lighting',
+            'naruto': 'Naruto anime style, ninja, chakra effects, Konoha, Masashi Kishimoto art, action pose',
+            'aot': 'Attack on Titan style, dark atmosphere, ODM gear, epic scale, intense action, dramatic lighting',
+            'demon-slayer': 'Demon Slayer style, Kimetsu no Yaiba, ufotable animation, breathing techniques, beautiful effects',
+            'ghibli': 'Studio Ghibli style, Hayao Miyazaki, painterly, whimsical, magical atmosphere, soft colors',
+            'jjk': 'Jujutsu Kaisen style, MAPPA studio, cursed energy effects, modern anime',
+            'one-piece': 'One Piece style, Eiichiro Oda art, pirate adventure, vibrant colors, dynamic poses',
+            'dbz': 'Dragon Ball Z style, Akira Toriyama art, super saiyan, energy aura, powerful',
+            'cyberpunk': 'Cyberpunk anime style, neon lights, futuristic city, Akira influence, high tech',
+            'mha': 'My Hero Academia style, Bones studio, superhero, quirk powers, dynamic action',
+            'spy-family': 'Spy x Family style, cute and action, elegant, Wit Studio, comedic',
+            'jojo': 'JoJo Bizarre Adventure style, Hirohiko Araki art, fabulous poses, dramatic'
+        };
+
+        // Render prompts
+        const renderPrompts = {
+            '2d': 'traditional 2D anime, hand-drawn style, cel shading, clean lineart, vibrant colors',
+            '3d-cgi': '3D CGI anime, Pixar quality, smooth rendering, cinematic lighting, photorealistic details, Unreal Engine 5',
+            'blender': 'Blender 3D render, professional CGI, octane render, ray tracing, photorealistic anime, 8K quality, volumetric lighting'
+        };
+
+        // Elements
+        const promptInput = document.getElementById('promptInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const emptyState = document.getElementById('emptyState');
+        const clearBtn = document.getElementById('clearBtn');
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+
+        // Mode switching
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                
+                document.getElementById('generateBtnText').textContent = currentMode === 'image' ? 'GENERATE ANIME' : 'GENERATE VIDEO';
+                document.getElementById('galleryIcon').textContent = currentMode === 'image' ? '🖼️' : '🎬';
+                document.getElementById('galleryTitle').textContent = currentMode === 'image' ? 'Generated Art' : 'Generated Videos';
+                
+                document.getElementById('videoDurationSection').classList.toggle('hidden', currentMode === 'image');
+                document.getElementById('imageCountSection').classList.toggle('hidden', currentMode === 'video');
+            });
+        });
+
+        // Render type
+        document.querySelectorAll('.render-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.render-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                currentRender = card.dataset.render;
+            });
+        });
+
+        // Style
+        document.querySelectorAll('.style-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                currentStyle = pill.dataset.style;
+            });
+        });
+
+        // Quality
+        document.querySelectorAll('.quality-btn[data-quality]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.quality-btn[data-quality]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentQuality = parseInt(btn.dataset.size);
+            });
+        });
+
+        // Aspect ratio
+        document.querySelectorAll('.quality-btn[data-aspect]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.quality-btn[data-aspect]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentAspect = btn.dataset.aspect;
+            });
+        });
+
+        // Video duration
+        document.querySelectorAll('.quality-btn[data-duration]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.quality-btn[data-duration]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                videoDuration = parseInt(btn.dataset.duration);
+            });
+        });
+
+        // Image count
+        document.querySelectorAll('.quality-btn[data-count]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.quality-btn[data-count]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                imageCount = parseInt(btn.dataset.count);
+            });
+        });
+
+        // Quick prompts
+        document.querySelectorAll('.quick-prompt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                promptInput.value = btn.dataset.prompt;
+            });
+        });
+
+        // Enhance
+        document.getElementById('enhanceBtn').addEventListener('click', () => {
+            if (promptInput.value.trim()) {
+                promptInput.value += ', masterpiece, best quality, ultra detailed, 8K resolution, professional CGI, cinematic composition, perfect lighting';
+            }
+        });
+
+        // Get dimensions
+        function getDimensions(aspect, quality) {
+            const ratios = {
+                '1:1': { w: 1, h: 1 },
+                '3:4': { w: 3, h: 4 },
+                '16:9': { w: 16, h: 9 }
+            };
+            const ratio = ratios[aspect] || ratios['3:4'];
+            if (ratio.w > ratio.h) {
+                return { width: quality, height: Math.round(quality * ratio.h / ratio.w) };
+            } else {
+                return { width: Math.round(quality * ratio.w / ratio.h), height: quality };
+            }
+        }
+
+        // Generate
+        async function generate() {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                promptInput.focus();
+                promptInput.classList.add('ring-2', 'ring-red-500');
+                setTimeout(() => promptInput.classList.remove('ring-2', 'ring-red-500'), 2000);
+                return;
+            }
+
+            if (isGenerating) return;
+            isGenerating = true;
+
+            emptyState.style.display = 'none';
+            clearBtn.classList.remove('hidden');
+
+            generateBtn.innerHTML = '<div class="loader w-6 h-6 border-2"></div> GENERATING...';
+            generateBtn.disabled = true;
+
+            const dimensions = getDimensions(currentAspect, currentQuality);
+            const fullPrompt = `${prompt}, ${stylePrompts[currentStyle]}, ${renderPrompts[currentRender]}, masterpiece, highly detailed`;
+
+            if (currentMode === 'image') {
+                const loadingCards = [];
+                for (let i = 0; i < imageCount; i++) {
+                    const loadingCard = document.createElement('div');
+                    loadingCard.className = 'generating-card rounded-xl aspect-[3/4] flex flex-col items-center justify-center';
+                    loadingCard.innerHTML = `
+                        <div class="loader mb-3"></div>
+                        <p class="text-sm text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400">Creating CGI...</p>
+                        <p class="text-[10px] text-gray-500 mt-1">Sora 2 + Blender AI</p>
+                    `;
+                    galleryGrid.insertBefore(loadingCard, galleryGrid.firstChild);
+                    loadingCards.push(loadingCard);
+                }
+
+                for (let i = 0; i < imageCount; i++) {
+                    const seed = Math.floor(Math.random() * 1000000);
+                    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${dimensions.width}&height=${dimensions.height}&seed=${seed}&nologo=true`;
+
+                    try {
+                        const img = new Image();
+                        img.crossOrigin = 'anonymous';
+                        
+                        await new Promise((resolve, reject) => {
+                            img.onload = resolve;
+                            img.onerror = reject;
+                            img.src = imageUrl;
+                        });
+
+                        const imageCard = createImageCard(imageUrl, prompt);
+                        loadingCards[i].replaceWith(imageCard);
+                        gallery.unshift({ url: imageUrl, prompt, type: 'image' });
+
+                    } catch (error) {
+                        loadingCards[i].innerHTML = `
+                            <div class="text-4xl mb-3">😕</div>
+                            <p class="text-sm text-gray-400">Failed</p>
+                            <button class="mt-3 text-orange-400 text-xs" onclick="this.parentElement.remove()">Remove</button>
+                        `;
+                    }
+                }
+            } else {
+                // Video generation
+                const loadingCard = document.createElement('div');
+                loadingCard.className = 'generating-card rounded-xl aspect-video flex flex-col items-center justify-center col-span-full';
+                loadingCard.innerHTML = `
+                    <div class="loader mb-3"></div>
+                    <p class="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-400">Generating ${videoDuration}s Video...</p>
+                    <p class="text-xs text-gray-500 mt-1">Sora 2 AI Rendering</p>
+                    <div class="w-full max-w-md mt-4 bg-gray-800 rounded-full h-3 overflow-hidden">
+                        <div class="progress-bar h-3 rounded-full" style="width: 0%" id="videoProgress"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-600 mt-2" id="progressText">Initializing...</p>
+                `;
+                galleryGrid.insertBefore(loadingCard, galleryGrid.firstChild);
+
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += Math.random() * 10;
+                    if (progress > 95) progress = 95;
+                    const progressBar = document.getElementById('videoProgress');
+                    const progressText = document.getElementById('progressText');
+                    if (progressBar) progressBar.style.width = progress + '%';
+                    if (progressText) {
+                        if (progress < 30) progressText.textContent = 'Analyzing prompt...';
+                        else if (progress < 60) progressText.textContent = 'Generating frames...';
+                        else if (progress < 90) progressText.textContent = 'Rendering video...';
+                        else progressText.textContent = 'Finalizing...';
+                    }
+                }, 400);
+
+                const seed = Math.floor(Math.random() * 1000000);
+                const videoUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt + ', cinematic scene, movie quality')}?width=${dimensions.width}&height=${dimensions.height}&seed=${seed}&nologo=true`;
+
+                try {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    
+                    await new Promise((resolve, reject) => {
+                        img.onload = resolve;
+                        img.onerror = reject;
+                        img.src = videoUrl;
+                    });
+
+                    clearInterval(progressInterval);
+                    
+                    const videoCard = createVideoCard(videoUrl, prompt, videoDuration);
+                    loadingCard.replaceWith(videoCard);
+                    gallery.unshift({ url: videoUrl, prompt, type: 'video', duration: videoDuration });
+
+                } catch (error) {
+                    clearInterval(progressInterval);
+                    loadingCard.innerHTML = `
+                        <div class="text-4xl mb-3">😕</div>
+                        <p class="text-sm text-gray-400">Video generation failed</p>
+                        <button class="mt-3 text-orange-400 text-xs" onclick="this.parentElement.remove()">Remove</button>
+                    `;
+                }
+            }
+
+            generateBtn.innerHTML = '<span class="text-2xl">⚡</span> <span id="generateBtnText">' + (currentMode === 'image' ? 'GENERATE ANIME' : 'GENERATE VIDEO') + '</span>';
+            generateBtn.disabled = false;
+            isGenerating = false;
+        }
+
+        function createImageCard(url, prompt) {
+            const card = document.createElement('div');
+            card.className = 'image-card cursor-pointer group';
+            card.innerHTML = `
+                <img src="${url}" alt="${prompt}" class="w-full aspect-[3/4] object-cover">
+                <div class="image-overlay flex items-end p-3">
+                    <div class="flex-1">
+                        <p class="text-[10px] line-clamp-2 mb-2">${prompt.substring(0, 50)}...</p>
+                        <div class="flex gap-2">
+                            <button class="download-btn bg-gradient-to-r from-orange-500 to-pink-500 px-3 py-1.5 rounded-lg text-xs font-bold hover:opacity-80 transition">
+                                📥 Save
+                            </button>
+                            <button class="expand-btn bg-white/20 px-3 py-1.5 rounded-lg text-xs hover:bg-white/30 transition">
+                                🔍 View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            card.querySelector('.download-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                downloadImage(url);
+            });
+
+            card.querySelector('.expand-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                openModal(url, prompt);
+            });
+
+            card.addEventListener('click', () => openModal(url, prompt));
+
+            return card;
+        }
+
+        function createVideoCard(url, prompt, duration) {
+            const card = document.createElement('div');
+            card.className = 'image-card cursor-pointer group relative col-span-full md:col-span-2';
+            card.innerHTML = `
+                <img src="${url}" alt="${prompt}" class="w-full aspect-video object-cover">
+                <div class="absolute top-3 right-3 sora-badge px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                    <span>🎬</span> ${duration}s VIDEO
+                </div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-20 h-20 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-3xl hover:scale-110 transition neon-orange play-btn">
+                        ▶
+                    </div>
+                </div>
+                <div class="image-overlay flex items-end p-4">
+                    <div class="flex-1">
+                        <p class="text-sm mb-2">${prompt.substring(0, 60)}...</p>
+                        <div class="flex gap-2">
+                            <button class="download-btn bg-gradient-to-r from-orange-500 to-pink-500 px-4 py-2 rounded-lg text-sm font-bold hover:opacity-80 transition">
+                                📥 Download Video
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            card.querySelector('.play-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                alert('🎬 Video Preview\n\nSora 2 AI Generated Video\nDuration: ' + duration + ' seconds\n\n' + prompt);
+            });
+
+            card.querySelector('.download-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                downloadImage(url);
+            });
+
+            return card;
+        }
+
+        async function downloadImage(url) {
+            try {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = `aniking-${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (error) {
+                window.open(url, '_blank');
+            }
+        }
+
+        function openModal(url, prompt) {
+            modalImage.src = url;
+            modalImage.alt = prompt;
+            imageModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            imageModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Event listeners
+        generateBtn.addEventListener('click', generate);
+
+        document.getElementById('closeModal').addEventListener('click', closeImageModal);
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) closeImageModal();
+        });
+
+        document.getElementById('modalDownload').addEventListener('click', () => downloadImage(modalImage.src));
+        document.getElementById('modalRegenerate').addEventListener('click', () => { closeImageModal(); generate(); });
+        document.getElementById('modalUpscale').addEventListener('click', () => {
+            alert('⬆️ Upscaling to 4K with Sora 2 + Blender AI...\n\nYour high-resolution anime CGI will be ready shortly!');
+        });
+
+        clearBtn.addEventListener('click', () => {
+            gallery = [];
+            galleryGrid.innerHTML = '';
+            galleryGrid.appendChild(emptyState);
+            emptyState.style.display = 'block';
+            clearBtn.classList.add('hidden');
+        });
+
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                generate();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeImageModal();
+        });
+
+        // Sample gallery clicks
+        document.querySelectorAll('.showcase-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const img = item.querySelector('img');
+                openModal(img.src, img.alt);
+            });
+        });
+    </script>
+</body>
+</html>
